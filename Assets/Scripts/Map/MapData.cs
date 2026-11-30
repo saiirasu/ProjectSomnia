@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using UnityEngine;
 
 // new values go only to the end, the map may be saved to disk later
-public enum MapNodeType { Fight, Elite, Rest, Treasure, Boss }
+public enum MapNodeType { Fight, Elite, Rest, Treasure, Boss, Event }
 
 // one room of the map. Links are stored as indices, not references,
 // so the whole map can be turned into JSON with JsonUtility

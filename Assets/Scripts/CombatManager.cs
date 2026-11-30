@@ -128,7 +128,7 @@ public class CombatManager : MonoBehaviour
         }
 
         // faster units act first inside a phase
-        _turnQueue.Sort((a, b) => b.Stats.Speed.CompareTo(a.Stats.Speed));
+        _turnQueue.Sort((a, b) => b.Speed.CompareTo(a.Speed));
 
         NextTurn();
     }
@@ -248,7 +248,7 @@ public class CombatManager : MonoBehaviour
                 continue;
             }
 
-            int rawDamage = ability.Power + user.Stats.Attack;
+            int rawDamage = ability.Power + user.Attack;
             HitResult result = target.TakeHit(rawDamage, ability.Element);
             if (result == HitResult.KnockedDown) oneMore = true;
         }
@@ -289,7 +289,7 @@ public class CombatManager : MonoBehaviour
         int partyPower = 0;
         foreach (CombatUnit hero in _party)
         {
-            if (!hero.IsDead) partyPower += hero.Stats.Attack + _basicAttack.Power;
+            if (!hero.IsDead) partyPower += hero.Attack + _basicAttack.Power;
         }
         int rawDamage = Mathf.RoundToInt(partyPower * _allOutMultiplier);
 
@@ -443,7 +443,7 @@ public class CombatManager : MonoBehaviour
         foreach (CombatUnit hero in _party)
         {
             int health = hero.IsDead ? _reviveHealth : hero.Health.CurrentHealth;
-            int manaBonus = Mathf.RoundToInt(hero.Stats.MaxMana * _manaRestorePercent);
+            int manaBonus = Mathf.RoundToInt(hero.Health.MaxMana * _manaRestorePercent);
             RunState.SaveUnit(hero.Stats, health, hero.Health.CurrentMana + manaBonus);
         }
     }

@@ -38,8 +38,13 @@ public class MapController : MonoBehaviour
     [SerializeField] private Button _messageButton;
     [SerializeField] private TextMeshProUGUI _messageButtonText;
 
+    [Header("Blessings")]
+    [SerializeField] private BlessingChoicePanel _blessingPanel;
+
     private MapData _map;
     private bool _isRunFinished;
+    // the ambush message is open, closing it starts the fight
+    private bool _isAmbushPending;
 
     void Start()
     {
@@ -63,6 +68,7 @@ public class MapController : MonoBehaviour
 
         _restPanel.SetActive(false);
         _messagePanel.SetActive(false);
+        _blessingPanel.Hide();
 
         _mapView.OnNodeClicked += HandleNodeClicked;
         _mapView.Build(_map);
@@ -72,6 +78,7 @@ public class MapController : MonoBehaviour
 
         // a lost fight sends the player to the hub, so being back on the boss node means the boss is beaten
         if (_map.IsBossReached) FinishRun();
+        else if (RunState.IsBlessingPending) OfferBlessing("VICTORY\nChoose a blessing", false, 0f);
     }
 
     void OnDestroy()
@@ -90,9 +97,12 @@ public class MapController : MonoBehaviour
         switch (node.Type)
         {
             case MapNodeType.Fight:
-            case MapNodeType.Elite:
             case MapNodeType.Boss:
-                StartFight(node);
+                StartFight(_config.GetPool(node));
+                break;
+            case MapNodeType.Elite:
+                RunState.IsBlessingPending = true;
+                StartFight(_config.GetPool(node));
                 break;
             case MapNodeType.Rest:
                 _restPanel.SetActive(true);
@@ -100,13 +110,15 @@ public class MapController : MonoBehaviour
             case MapNodeType.Treasure:
                 OpenTreasure();
                 break;
+            case MapNodeType.Event:
+                OpenEvent();
+                break;
         }
     }
 
-    void StartFight(MapNode node)
+    void StartFight(EncounterPool pool)
     {
-        EncounterPool pool = _config.GetPool(node);
-        if (pool == null) Debug.LogWarning($"MapController: no encounter pool for {node.Type}, combat scene will use its test enemies");
+        if (pool == null) Debug.LogWarning("MapController: no encounter pool for this node, combat scene will use its test enemies");
 
         RunState.CurrentEncounter = pool != null ? pool.GetRandom() : null;
         SceneManager.LoadScene(_combatSceneName);
@@ -145,6 +157,64 @@ public class MapController : MonoBehaviour
         ShowMessage(text, "Take");
     }
 
+    // ---------- events ----------
+
+    // the ? node becomes one of three events, rolled when the player enters it
+    void OpenEvent()
+    {
+        int totalWeight = _config.ShrineWeight + _config.BargainWeight + _config.AmbushWeight;
+        int roll = Random.Range(0, Mathf.Max(totalWeight, 1));
+
+        if (roll < _config.ShrineWeight)
+        {
+            OfferBlessing("SHRINE\nA quiet place in the dream. Choose a blessing", false, 0f);
+        }
+        else if (roll < _config.ShrineWeight + _config.BargainWeight)
+        {
+            string cost = ToPercent(_config.BargainHealthCost);
+            OfferBlessing($"BARGAIN\nA voice offers power for {cost} of your HP", true, _config.BargainHealthCost);
+        }
+        else
+        {
+            _isAmbushPending = true;
+            ShowMessage("AMBUSH!\nWin the fight to earn a blessing", "Fight");
+        }
+    }
+
+    void StartAmbush()
+    {
+        _isAmbushPending = false;
+        RunState.IsBlessingPending = true;
+        StartFight(_config.GetFightPool(_map.CurrentNode.Floor));
+    }
+
+    // ---------- blessings ----------
+
+    // healthCost is paid only if a blessing is taken, 0 means the blessing is free
+    void OfferBlessing(string title, bool canLeave, float healthCost)
+    {
+        RunState.IsBlessingPending = false;
+
+        List<RunBlessing> choices = _config.BlessingPool != null
+            ? _config.BlessingPool.GetRandomChoices(_config.BlessingChoiceCount)
+            : new List<RunBlessing>();
+
+        if (choices.Count == 0)
+        {
+            Debug.LogWarning("MapController: blessing pool is empty or not set in MapConfig");
+            return;
+        }
+
+        _blessingPanel.Show(title, choices, canLeave, blessing =>
+        {
+            if (blessing == null) return;
+
+            if (healthCost > 0f) RunState.DamageParty(healthCost);
+            RunState.AddBlessing(blessing);
+            UpdatePartyText();
+        });
+    }
+
     // ---------- end of run ----------
 
     void FinishRun()
@@ -156,6 +226,12 @@ public class MapController : MonoBehaviour
     void OnMessageClosed()
     {
         _messagePanel.SetActive(false);
+
+        if (_isAmbushPending)
+        {
+            StartAmbush();
+            return;
+        }
         if (!_isRunFinished) return;
 
         RunState.EndRun();
@@ -174,7 +250,7 @@ public class MapController : MonoBehaviour
 
     bool IsPanelOpen()
     {
-        return _restPanel.activeSelf || _messagePanel.activeSelf;
+        return _restPanel.activeSelf || _messagePanel.activeSelf || _blessingPanel.IsOpen;
     }
 
     void UpdatePartyText()
@@ -184,7 +260,14 @@ public class MapController : MonoBehaviour
         StringBuilder builder = new StringBuilder();
         foreach (CharacterStats hero in RunState.Party)
         {
-            builder.AppendLine($"{hero.CharacterName}  HP {RunState.GetHealth(hero)}/{hero.MaxHealth}  MP {RunState.GetMana(hero)}/{hero.MaxMana}");
+            builder.AppendLine($"{hero.CharacterName}  HP {RunState.GetHealth(hero)}/{RunState.GetMaxHealth(hero)}  MP {RunState.GetMana(hero)}/{RunState.GetMaxMana(hero)}");
+        }
+
+        if (RunState.Blessings.Count > 0)
+        {
+            builder.Append("Blessings:");
+            foreach (RunBlessing blessing in RunState.Blessings) builder.Append(" " + blessing.BlessingName + ",");
+            builder.Length--;
         }
         _partyText.text = builder.ToString();
     }

@@ -12,15 +12,25 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 64d954d90d944dd4a954e8a0d6f143e4, type: 3}
   m_Name: Slime
   m_EditorClassIdentifier: Assembly-CSharp::CharacterStats
-  characterName: Slime
-  personaName: 
-  isPlayerTeam: 0
-  maxHealth: 222
-  maxMana: 22
-  baseDamage: 3
-  baseDefense: 1
-  abilities:
-  - {fileID: 11400000, guid: 9b3a32a1c0113404bb7391ba72d99731, type: 2}
+  _characterName: Slime
+  _personaName: 
+  _maxHealth: 30
+  _maxMana: 0
+  _attack: 0
+  _defense: 0
+  _speed: 6
+  _abilities: []
   _affinities:
   - _element: 0
-    _affinity: 2
+    _affinity: 0
+  - _element: 1
+    _affinity: 0
+  - _element: 2
+    _affinity: 1
+  - _element: 3
+    _affinity: 1
+  - _element: 4
+    _affinity: 0
+  - _element: 5
+    _affinity: 0
+  _rewardCurrency: 5

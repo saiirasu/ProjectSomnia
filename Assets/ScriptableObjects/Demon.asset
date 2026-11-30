@@ -15,9 +15,9 @@ MonoBehaviour:
   _characterName: Demon
   _personaName: 
   _maxHealth: 50
-  _maxMana: 666
+  _maxMana: 20
   _attack: 3
-  _defense: 20
+  _defense: 5
   _speed: 5
   _abilities: []
   _affinities:
@@ -29,4 +29,6 @@ MonoBehaviour:
     _affinity: 0
   - _element: 4
     _affinity: 0
-  _rewardCurrency: 666
+  - _element: 5
+    _affinity: 0
+  _rewardCurrency: 10

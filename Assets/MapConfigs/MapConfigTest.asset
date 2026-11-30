@@ -21,13 +21,20 @@ MonoBehaviour:
   _eliteWeight: 16
   _restWeight: 14
   _treasureWeight: 5
-  _easyFightPool: {fileID: 0}
-  _hardFightPool: {fileID: 0}
+  _eventWeight: 12
+  _easyFightPool: {fileID: 11400000, guid: 1dae34b19075deb4ba3c4c384eec1257, type: 2}
+  _hardFightPool: {fileID: 11400000, guid: 18ae838ce8fa3bc40a8a3381e8044116, type: 2}
   _hardFightsFromFloor: 3
-  _elitePool: {fileID: 0}
-  _bossPool: {fileID: 0}
+  _elitePool: {fileID: 11400000, guid: 7f2c330b583c9e44591335aff1540d0f, type: 2}
+  _bossPool: {fileID: 11400000, guid: 1622f1cacae870e499d853e61286b1a7, type: 2}
   _restHealPercent: 0.3
   _restManaPercent: 0.5
   _treasureCurrencyMin: 20
   _treasureCurrencyMax: 40
   _treasureShards: 1
+  _blessingPool: {fileID: 11400000, guid: 7980eab82f29f7f45bb6c39d6d2142de, type: 2}
+  _blessingChoiceCount: 3
+  _shrineWeight: 40
+  _bargainWeight: 35
+  _ambushWeight: 25
+  _bargainHealthCost: 0.2

@@ -22,6 +22,7 @@ public class MapConfig : ScriptableObject
     [SerializeField, Min(0)] private int _eliteWeight = 16;
     [SerializeField, Min(0)] private int _restWeight = 14;
     [SerializeField, Min(0)] private int _treasureWeight = 5;
+    [SerializeField, Min(0)] private int _eventWeight = 12;
 
     [Header("Encounters")]
     [SerializeField] private EncounterPool _easyFightPool;
@@ -40,6 +41,19 @@ public class MapConfig : ScriptableObject
     [SerializeField] private int _treasureCurrencyMax = 40;
     [SerializeField] private int _treasureShards = 1;
 
+    [Header("Blessings (elites and events)")]
+    [SerializeField] private BlessingPool _blessingPool;
+    [SerializeField, Min(1)] private int _blessingChoiceCount = 3;
+
+    [Header("Event Weights (what a ? node turns out to be)")]
+    // free choice of a blessing
+    [SerializeField, Min(0)] private int _shrineWeight = 40;
+    // a blessing for part of the party's HP, can be refused
+    [SerializeField, Min(0)] private int _bargainWeight = 35;
+    // a normal fight that gives a blessing when won
+    [SerializeField, Min(0)] private int _ambushWeight = 25;
+    [SerializeField, Range(0f, 1f)] private float _bargainHealthCost = 0.2f;
+
     public int FloorCount => _floorCount;
     public int ColumnCount => _columnCount;
     public int PathCount => _pathCount;
@@ -52,6 +66,13 @@ public class MapConfig : ScriptableObject
     public int TreasureCurrencyMax => _treasureCurrencyMax;
     public int TreasureShards => _treasureShards;
 
+    public BlessingPool BlessingPool => _blessingPool;
+    public int BlessingChoiceCount => _blessingChoiceCount;
+    public int ShrineWeight => _shrineWeight;
+    public int BargainWeight => _bargainWeight;
+    public int AmbushWeight => _ambushWeight;
+    public float BargainHealthCost => _bargainHealthCost;
+
     public int GetWeight(MapNodeType type)
     {
         switch (type)
@@ -60,16 +81,22 @@ public class MapConfig : ScriptableObject
             case MapNodeType.Elite: return _eliteWeight;
             case MapNodeType.Rest: return _restWeight;
             case MapNodeType.Treasure: return _treasureWeight;
+            case MapNodeType.Event: return _eventWeight;
             default: return 0;
         }
     }
 
-    // pool for a node, normal fights get harder after the first floors
+    // normal fights get harder after the first floors, ambushes in events use the same pools
+    public EncounterPool GetFightPool(int floor)
+    {
+        return floor < _hardFightsFromFloor || _hardFightPool == null ? _easyFightPool : _hardFightPool;
+    }
+
     public EncounterPool GetPool(MapNode node)
     {
         switch (node.Type)
         {
-            case MapNodeType.Fight: return node.Floor < _hardFightsFromFloor || _hardFightPool == null ? _easyFightPool : _hardFightPool;
+            case MapNodeType.Fight: return GetFightPool(node.Floor);
             case MapNodeType.Elite: return _elitePool;
             case MapNodeType.Boss: return _bossPool;
             default: return null;

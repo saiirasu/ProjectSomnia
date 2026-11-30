@@ -20,6 +20,11 @@ public class CombatUnit : MonoBehaviour
     public bool IsDown { get; private set; }
     public bool IsGuarding { get; private set; }
 
+    // stats for this fight: heroes get run blessings on top of CharacterStats, enemies use it as is
+    public int Attack { get; private set; }
+    public int Defense { get; private set; }
+    public int Speed { get; private set; }
+
     public bool IsInitialized => Stats != null;
     public bool IsDead => Health.IsDead;
 
@@ -45,7 +50,20 @@ public class CombatUnit : MonoBehaviour
         IsDown = false;
         IsGuarding = false;
 
-        Health.Initialize(stats.MaxHealth, stats.MaxMana, currentHealth, currentMana);
+        if (isPlayerTeam)
+        {
+            Attack = RunState.GetAttack(stats);
+            Defense = RunState.GetDefense(stats);
+            Speed = RunState.GetSpeed(stats);
+            Health.Initialize(RunState.GetMaxHealth(stats), RunState.GetMaxMana(stats), currentHealth, currentMana);
+        }
+        else
+        {
+            Attack = stats.Attack;
+            Defense = stats.Defense;
+            Speed = stats.Speed;
+            Health.Initialize(stats.MaxHealth, stats.MaxMana, currentHealth, currentMana);
+        }
     }
 
     // called at the start of this unit's own turn
@@ -83,7 +101,7 @@ public class CombatUnit : MonoBehaviour
         if (IsGuarding) multiplier *= GuardMultiplier;
 
         // defense works as percent reduction, so damage never drops to zero
-        float reducedDamage = rawDamage * 100f / (100f + Stats.Defense);
+        float reducedDamage = rawDamage * 100f / (100f + Defense);
         int finalDamage = Mathf.Max(Mathf.RoundToInt(reducedDamage * multiplier), 1);
 
         Health.TakeDamage(finalDamage);
@@ -91,12 +109,13 @@ public class CombatUnit : MonoBehaviour
         HitResult result;
         if (affinity == Affinity.Resist) result = HitResult.Resisted;
         else if (affinity != Affinity.Weak) result = HitResult.Normal;
-        // guard blocks knockdown, downed or killed target cannot be knocked down again
-        else if (IsGuarding || IsDown || IsDead) result = HitResult.Weak;
+        // guard blocks knockdown, a downed target cannot be knocked down again.
+        // a weakness hit that kills a standing target still counts, so the attacker gets One More
+        else if (IsGuarding || IsDown) result = HitResult.Weak;
         else
         {
             result = HitResult.KnockedDown;
-            SetDown(true);
+            if (!IsDead) SetDown(true);
         }
 
         if (IsDead) SetDown(false);

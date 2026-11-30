@@ -109,8 +109,9 @@ public class CombatUnitView : MonoBehaviour, IPointerClickHandler
             case HitResult.Weak:
                 SpawnPopup($"{damage}\nWEAK!", Color.yellow);
                 break;
+            // a killing weakness hit also gives One More, but the target is not left lying down
             case HitResult.KnockedDown:
-                SpawnPopup($"{damage}\nWEAK! DOWN", Color.yellow);
+                SpawnPopup(_unit.IsDead ? $"{damage}\nWEAK!" : $"{damage}\nWEAK! DOWN", Color.yellow);
                 break;
             default:
                 SpawnPopup(damage.ToString(), Color.white);

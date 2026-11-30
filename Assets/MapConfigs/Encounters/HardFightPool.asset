@@ -1,0 +1,18 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 491a82cb2b96f2748a92b3a32cce2072, type: 3}
+  m_Name: HardFightPool
+  m_EditorClassIdentifier: Assembly-CSharp::EncounterPool
+  _encounters:
+  - {fileID: 11400000, guid: ff527c39326d2414789cf5651e1504ba, type: 2}
+  - {fileID: 11400000, guid: 20ed53ca32271cd4680baedc1c898f20, type: 2}
+  - {fileID: 11400000, guid: c7613043207f4c740863e1dcec22b1fd, type: 2}

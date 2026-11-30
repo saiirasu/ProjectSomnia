@@ -20,6 +20,7 @@ public class MapNodeView : MonoBehaviour
     [SerializeField] private Color _restColor = new Color(0.3f, 0.75f, 0.4f);
     [SerializeField] private Color _treasureColor = new Color(0.95f, 0.8f, 0.25f);
     [SerializeField] private Color _bossColor = new Color(0.55f, 0.1f, 0.1f);
+    [SerializeField] private Color _eventColor = new Color(0.3f, 0.6f, 0.9f);
 
     [Header("States")]
     [SerializeField] private Color _visitedColor = new Color(0.45f, 0.45f, 0.45f);
@@ -88,6 +89,7 @@ public class MapNodeView : MonoBehaviour
             case MapNodeType.Rest: return _restColor;
             case MapNodeType.Treasure: return _treasureColor;
             case MapNodeType.Boss: return _bossColor;
+            case MapNodeType.Event: return _eventColor;
             default: return _fightColor;
         }
     }
@@ -100,6 +102,7 @@ public class MapNodeView : MonoBehaviour
             case MapNodeType.Rest: return "REST";
             case MapNodeType.Treasure: return "LOOT";
             case MapNodeType.Boss: return "BOSS";
+            case MapNodeType.Event: return "?";
             default: return "FIGHT";
         }
     }

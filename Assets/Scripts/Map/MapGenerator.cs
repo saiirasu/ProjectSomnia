@@ -8,7 +8,7 @@ public static class MapGenerator
 {
     private static readonly MapNodeType[] RandomTypes =
     {
-        MapNodeType.Fight, MapNodeType.Elite, MapNodeType.Rest, MapNodeType.Treasure
+        MapNodeType.Fight, MapNodeType.Elite, MapNodeType.Rest, MapNodeType.Treasure, MapNodeType.Event
     };
 
     public static MapData Generate(MapConfig config, int seed)

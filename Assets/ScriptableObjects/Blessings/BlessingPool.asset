@@ -1,0 +1,20 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 525774cc4b1a57e42a4db527581df740, type: 3}
+  m_Name: BlessingPool
+  m_EditorClassIdentifier: Assembly-CSharp::BlessingPool
+  _blessings:
+  - {fileID: 11400000, guid: b49fd919fd1b9734cac8e884e5ad2ef3, type: 2}
+  - {fileID: 11400000, guid: a15fc0a17c1b0f24389028279cec59f6, type: 2}
+  - {fileID: 11400000, guid: e93f8e954cce77645a50f2af8be9fb6d, type: 2}
+  - {fileID: 11400000, guid: 792d4f7f11e8ea74ab8c79a44289eeff, type: 2}
+  - {fileID: 11400000, guid: bf85524acd5f5134fb16a5458347a7bc, type: 2}

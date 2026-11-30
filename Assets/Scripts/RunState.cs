@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// data of the current run (party, wounds, next fight), lives in memory until the run ends
+// data of the current run (party, wounds, blessings, next fight), lives in memory until the run ends
 public static class RunState
 {
     private class UnitState
@@ -12,9 +12,11 @@ public static class RunState
 
     private static readonly List<CharacterStats> _party = new List<CharacterStats>();
     private static readonly Dictionary<CharacterStats, UnitState> _unitStates = new Dictionary<CharacterStats, UnitState>();
+    private static readonly List<RunBlessing> _blessings = new List<RunBlessing>();
 
     public static bool IsRunActive { get; private set; }
     public static IReadOnlyList<CharacterStats> Party => _party;
+    public static IReadOnlyList<RunBlessing> Blessings => _blessings;
     public static int FightsWon { get; private set; }
 
     // set by the node map before loading the combat scene
@@ -22,6 +24,10 @@ public static class RunState
 
     // map of this run, generated once by the map scene and kept between scene loads
     public static MapData Map { get; set; }
+
+    // set by the map before an elite or ambush fight. A lost fight ends the run and clears it,
+    // so if it is still true back on the map, the fight was won and a blessing must be offered
+    public static bool IsBlessingPending { get; set; }
 
     // static data survives between play sessions when domain reload is disabled in the editor
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
@@ -32,8 +38,7 @@ public static class RunState
 
     public static void StartNewRun(IReadOnlyList<CharacterStats> party)
     {
-        _party.Clear();
-        _unitStates.Clear();
+        EndRun();
 
         foreach (CharacterStats hero in party)
         {
@@ -43,9 +48,6 @@ public static class RunState
             _unitStates[hero] = new UnitState { Health = hero.MaxHealth, Mana = hero.MaxMana };
         }
 
-        CurrentEncounter = null;
-        Map = null;
-        FightsWon = 0;
         IsRunActive = true;
     }
 
@@ -53,8 +55,10 @@ public static class RunState
     {
         _party.Clear();
         _unitStates.Clear();
+        _blessings.Clear();
         CurrentEncounter = null;
         Map = null;
+        IsBlessingPending = false;
         FightsWon = 0;
         IsRunActive = false;
     }
@@ -64,22 +68,77 @@ public static class RunState
         FightsWon++;
     }
 
+    // ---------- stats with blessings ----------
+
+    public static int GetMaxHealth(CharacterStats hero)
+    {
+        int bonus = 0;
+        foreach (RunBlessing blessing in _blessings) bonus += blessing.MaxHealth;
+        return Mathf.Max(hero.MaxHealth + bonus, 1);
+    }
+
+    public static int GetMaxMana(CharacterStats hero)
+    {
+        int bonus = 0;
+        foreach (RunBlessing blessing in _blessings) bonus += blessing.MaxMana;
+        return Mathf.Max(hero.MaxMana + bonus, 0);
+    }
+
+    public static int GetAttack(CharacterStats hero)
+    {
+        int bonus = 0;
+        foreach (RunBlessing blessing in _blessings) bonus += blessing.Attack;
+        return hero.Attack + bonus;
+    }
+
+    public static int GetDefense(CharacterStats hero)
+    {
+        int bonus = 0;
+        foreach (RunBlessing blessing in _blessings) bonus += blessing.Defense;
+        return hero.Defense + bonus;
+    }
+
+    public static int GetSpeed(CharacterStats hero)
+    {
+        int bonus = 0;
+        foreach (RunBlessing blessing in _blessings) bonus += blessing.Speed;
+        return hero.Speed + bonus;
+    }
+
+    // the same blessing can be taken twice, bonuses stack
+    public static void AddBlessing(RunBlessing blessing)
+    {
+        if (blessing == null) return;
+
+        _blessings.Add(blessing);
+
+        // extra max HP and MP also fill up, otherwise the bonus would feel empty until the next rest
+        foreach (CharacterStats hero in _party)
+        {
+            UnitState state = _unitStates[hero];
+            state.Health = Mathf.Clamp(state.Health + blessing.MaxHealth, 1, GetMaxHealth(hero));
+            state.Mana = Mathf.Clamp(state.Mana + blessing.MaxMana, 0, GetMaxMana(hero));
+        }
+    }
+
+    // ---------- current HP and MP ----------
+
     public static int GetHealth(CharacterStats hero)
     {
-        return _unitStates.TryGetValue(hero, out UnitState state) ? state.Health : hero.MaxHealth;
+        return _unitStates.TryGetValue(hero, out UnitState state) ? state.Health : GetMaxHealth(hero);
     }
 
     public static int GetMana(CharacterStats hero)
     {
-        return _unitStates.TryGetValue(hero, out UnitState state) ? state.Mana : hero.MaxMana;
+        return _unitStates.TryGetValue(hero, out UnitState state) ? state.Mana : GetMaxMana(hero);
     }
 
     public static void SaveUnit(CharacterStats hero, int health, int mana)
     {
         if (!_unitStates.TryGetValue(hero, out UnitState state)) return;
 
-        state.Health = Mathf.Clamp(health, 0, hero.MaxHealth);
-        state.Mana = Mathf.Clamp(mana, 0, hero.MaxMana);
+        state.Health = Mathf.Clamp(health, 0, GetMaxHealth(hero));
+        state.Mana = Mathf.Clamp(mana, 0, GetMaxMana(hero));
     }
 
     // rest site option: heal every hero by a percent of max HP (0.3 = 30%)
@@ -88,8 +147,8 @@ public static class RunState
         foreach (CharacterStats hero in _party)
         {
             UnitState state = _unitStates[hero];
-            int amount = Mathf.RoundToInt(hero.MaxHealth * percent);
-            state.Health = Mathf.Min(state.Health + amount, hero.MaxHealth);
+            int amount = Mathf.RoundToInt(GetMaxHealth(hero) * percent);
+            state.Health = Mathf.Min(state.Health + amount, GetMaxHealth(hero));
         }
     }
 
@@ -99,8 +158,19 @@ public static class RunState
         foreach (CharacterStats hero in _party)
         {
             UnitState state = _unitStates[hero];
-            int amount = Mathf.RoundToInt(hero.MaxMana * percent);
-            state.Mana = Mathf.Min(state.Mana + amount, hero.MaxMana);
+            int amount = Mathf.RoundToInt(GetMaxMana(hero) * percent);
+            state.Mana = Mathf.Min(state.Mana + amount, GetMaxMana(hero));
+        }
+    }
+
+    // event cost: every hero loses a percent of max HP, but nobody dies from it
+    public static void DamageParty(float percent)
+    {
+        foreach (CharacterStats hero in _party)
+        {
+            UnitState state = _unitStates[hero];
+            int amount = Mathf.RoundToInt(GetMaxHealth(hero) * percent);
+            state.Health = Mathf.Max(state.Health - amount, 1);
         }
     }
 }
