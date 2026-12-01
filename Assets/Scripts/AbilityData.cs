@@ -21,6 +21,8 @@ public class AbilityData : ScriptableObject
 
     // flag to check if player needs to buy it in hub
     [FormerlySerializedAs("isUnlockedByDefault")] [SerializeField] private bool _isUnlockedByDefault;
+    // price in shards, used only when the ability is not unlocked by default
+    [SerializeField] private int _unlockCost = 1;
 
     public string AbilityName => _abilityName;
     public string Description => _description;
@@ -31,6 +33,7 @@ public class AbilityData : ScriptableObject
     public AbilityEffect Effect => _effect;
     public TargetType TargetType => _targetType;
     public bool IsUnlockedByDefault => _isUnlockedByDefault;
+    public int UnlockCost => _unlockCost;
 
     public bool NeedsTargetSelection => _targetType == TargetType.SingleEnemy || _targetType == TargetType.SingleAlly;
     public bool TargetsEnemies => _targetType == TargetType.SingleEnemy || _targetType == TargetType.AllEnemies;

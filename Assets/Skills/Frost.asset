@@ -20,4 +20,5 @@ MonoBehaviour:
   _element: 2
   _effect: 0
   _targetType: 0
-  _isUnlockedByDefault: 1
+  _isUnlockedByDefault: 0
+  _unlockCost: 2

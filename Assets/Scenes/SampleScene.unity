@@ -6736,7 +6736,7 @@ MonoBehaviour:
   _continueButton: {fileID: 1326214096}
   _continueButtonText: {fileID: 292145710}
   _mapSceneName: Map
-  _hubSceneName: Map
+  _hubSceneName: Hub
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0

@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::CharacterStats
   _characterName: Sai
   _personaName: 
-  _maxHealth: 200
+  _maxHealth: 67
   _maxMana: 120
   _attack: 2
   _defense: 2

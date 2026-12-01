@@ -13,6 +13,8 @@ public static class RunState
     private static readonly List<CharacterStats> _party = new List<CharacterStats>();
     private static readonly Dictionary<CharacterStats, UnitState> _unitStates = new Dictionary<CharacterStats, UnitState>();
     private static readonly List<RunBlessing> _blessings = new List<RunBlessing>();
+    // permanent hub upgrades, their levels are read from PlayerProgress
+    private static readonly List<MetaUpgrade> _upgrades = new List<MetaUpgrade>();
 
     public static bool IsRunActive { get; private set; }
     public static IReadOnlyList<CharacterStats> Party => _party;
@@ -36,16 +38,25 @@ public static class RunState
         EndRun();
     }
 
-    public static void StartNewRun(IReadOnlyList<CharacterStats> party)
+    public static void StartNewRun(IReadOnlyList<CharacterStats> party, IReadOnlyList<MetaUpgrade> upgrades = null)
     {
         EndRun();
+
+        // upgrades go first, so heroes start the run with the upgraded max HP and MP
+        if (upgrades != null)
+        {
+            foreach (MetaUpgrade upgrade in upgrades)
+            {
+                if (upgrade != null) _upgrades.Add(upgrade);
+            }
+        }
 
         foreach (CharacterStats hero in party)
         {
             if (hero == null) continue;
 
             _party.Add(hero);
-            _unitStates[hero] = new UnitState { Health = hero.MaxHealth, Mana = hero.MaxMana };
+            _unitStates[hero] = new UnitState { Health = GetMaxHealth(hero), Mana = GetMaxMana(hero) };
         }
 
         IsRunActive = true;
@@ -56,6 +67,7 @@ public static class RunState
         _party.Clear();
         _unitStates.Clear();
         _blessings.Clear();
+        _upgrades.Clear();
         CurrentEncounter = null;
         Map = null;
         IsBlessingPending = false;
@@ -68,12 +80,13 @@ public static class RunState
         FightsWon++;
     }
 
-    // ---------- stats with blessings ----------
+    // ---------- stats with blessings and upgrades ----------
 
     public static int GetMaxHealth(CharacterStats hero)
     {
         int bonus = 0;
         foreach (RunBlessing blessing in _blessings) bonus += blessing.MaxHealth;
+        foreach (MetaUpgrade upgrade in _upgrades) bonus += upgrade.MaxHealth * PlayerProgress.GetUpgradeLevel(upgrade);
         return Mathf.Max(hero.MaxHealth + bonus, 1);
     }
 
@@ -81,6 +94,7 @@ public static class RunState
     {
         int bonus = 0;
         foreach (RunBlessing blessing in _blessings) bonus += blessing.MaxMana;
+        foreach (MetaUpgrade upgrade in _upgrades) bonus += upgrade.MaxMana * PlayerProgress.GetUpgradeLevel(upgrade);
         return Mathf.Max(hero.MaxMana + bonus, 0);
     }
 
@@ -88,6 +102,7 @@ public static class RunState
     {
         int bonus = 0;
         foreach (RunBlessing blessing in _blessings) bonus += blessing.Attack;
+        foreach (MetaUpgrade upgrade in _upgrades) bonus += upgrade.Attack * PlayerProgress.GetUpgradeLevel(upgrade);
         return hero.Attack + bonus;
     }
 
@@ -95,6 +110,7 @@ public static class RunState
     {
         int bonus = 0;
         foreach (RunBlessing blessing in _blessings) bonus += blessing.Defense;
+        foreach (MetaUpgrade upgrade in _upgrades) bonus += upgrade.Defense * PlayerProgress.GetUpgradeLevel(upgrade);
         return hero.Defense + bonus;
     }
 
@@ -102,6 +118,7 @@ public static class RunState
     {
         int bonus = 0;
         foreach (RunBlessing blessing in _blessings) bonus += blessing.Speed;
+        foreach (MetaUpgrade upgrade in _upgrades) bonus += upgrade.Speed * PlayerProgress.GetUpgradeLevel(upgrade);
         return hero.Speed + bonus;
     }
 

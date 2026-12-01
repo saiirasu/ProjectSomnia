@@ -13,6 +13,8 @@ public class MapController : MonoBehaviour
 
     [Header("Test Run (used when the scene is started directly)")]
     [SerializeField] private List<CharacterStats> _testParty = new List<CharacterStats>();
+    // hub upgrades applied to the test run, their levels come from the save file
+    [SerializeField] private List<MetaUpgrade> _testUpgrades = new List<MetaUpgrade>();
     // 0 = new random map every run, any other number always gives the same map
     [SerializeField] private int _fixedSeed;
 
@@ -49,7 +51,7 @@ public class MapController : MonoBehaviour
     void Start()
     {
         // scene started from the editor without the hub, begin a test run
-        if (!RunState.IsRunActive) RunState.StartNewRun(_testParty);
+        if (!RunState.IsRunActive) RunState.StartNewRun(_testParty, _testUpgrades);
 
         if (RunState.Map == null)
         {

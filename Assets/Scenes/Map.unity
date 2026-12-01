@@ -2621,9 +2621,12 @@ MonoBehaviour:
   _mapView: {fileID: 1461493595}
   _testParty:
   - {fileID: 11400000, guid: c2cc2fb5a95490749b6cbb9703318820, type: 2}
+  _testUpgrades:
+  - {fileID: 11400000, guid: 41b859c960b4dd243a398aa84058af2b, type: 2}
+  - {fileID: 11400000, guid: 38c3661630df215478a1dabd5806251a, type: 2}
   _fixedSeed: 0
   _combatSceneName: SampleScene
-  _hubSceneName: 
+  _hubSceneName: Hub
   _partyText: {fileID: 1087442096}
   _seedText: {fileID: 1274526522}
   _restPanel: {fileID: 1637618226}
