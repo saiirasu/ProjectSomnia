@@ -13,6 +13,12 @@ public class UnitHUD : MonoBehaviour
     [SerializeField] private Image _hpFill;
     [SerializeField] private Image _mpFill;
 
+    [Header("Follow Active Hero (optional)")]
+    // if set, the panel switches to the hero whose turn it is, _unit is only the first one shown
+    [SerializeField] private CombatManager _combatManager;
+
+    private CombatUnit _boundUnit;
+
     void Start()
     {
         // slot is not used in this fight
@@ -22,21 +28,46 @@ public class UnitHUD : MonoBehaviour
             return;
         }
 
-        if (_nameText != null) _nameText.text = _unit.Stats.CharacterName;
+        if (_combatManager != null) _combatManager.OnTurnStarted += HandleTurnStarted;
 
-        _unit.Health.OnHealthChanged += UpdateHealth;
-        _unit.Health.OnManaChanged += UpdateMana;
-
-        UpdateHealth(_unit.Health.CurrentHealth, _unit.Health.MaxHealth);
-        UpdateMana(_unit.Health.CurrentMana, _unit.Health.MaxMana);
+        Bind(_unit);
     }
 
     void OnDestroy()
     {
-        if (_unit == null) return;
+        if (_combatManager != null) _combatManager.OnTurnStarted -= HandleTurnStarted;
+        Unbind();
+    }
 
-        _unit.Health.OnHealthChanged -= UpdateHealth;
-        _unit.Health.OnManaChanged -= UpdateMana;
+    // enemy turns keep the last hero on screen
+    void HandleTurnStarted(CombatUnit unit)
+    {
+        if (unit.IsPlayerTeam) Bind(unit);
+    }
+
+    void Bind(CombatUnit unit)
+    {
+        if (unit == _boundUnit) return;
+
+        Unbind();
+        _boundUnit = unit;
+
+        if (_nameText != null) _nameText.text = unit.Stats.CharacterName;
+
+        unit.Health.OnHealthChanged += UpdateHealth;
+        unit.Health.OnManaChanged += UpdateMana;
+
+        UpdateHealth(unit.Health.CurrentHealth, unit.Health.MaxHealth);
+        UpdateMana(unit.Health.CurrentMana, unit.Health.MaxMana);
+    }
+
+    void Unbind()
+    {
+        if (_boundUnit == null) return;
+
+        _boundUnit.Health.OnHealthChanged -= UpdateHealth;
+        _boundUnit.Health.OnManaChanged -= UpdateMana;
+        _boundUnit = null;
     }
 
     void UpdateHealth(int current, int max)

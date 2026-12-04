@@ -12,9 +12,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4fcc9921d4c4d664b9c44417d496fc2f, type: 3}
   m_Name: Strength
   m_EditorClassIdentifier: Assembly-CSharp::MetaUpgrade
-  _upgradeName: 
+  _upgradeName: Strength
   _description: 
   _maxLevel: 3
+  _hero: {fileID: 0}
   _baseCost: 50
   _costPerLevel: 25
   _maxHealth: 0

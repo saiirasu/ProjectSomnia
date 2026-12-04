@@ -82,11 +82,17 @@ public static class RunState
 
     // ---------- stats with blessings and upgrades ----------
 
+    // an upgrade of another hero counts as level 0, so its bonus is multiplied away
+    static int GetUpgradeLevel(MetaUpgrade upgrade, CharacterStats hero)
+    {
+        return upgrade.AppliesTo(hero) ? PlayerProgress.GetUpgradeLevel(upgrade) : 0;
+    }
+
     public static int GetMaxHealth(CharacterStats hero)
     {
         int bonus = 0;
         foreach (RunBlessing blessing in _blessings) bonus += blessing.MaxHealth;
-        foreach (MetaUpgrade upgrade in _upgrades) bonus += upgrade.MaxHealth * PlayerProgress.GetUpgradeLevel(upgrade);
+        foreach (MetaUpgrade upgrade in _upgrades) bonus += upgrade.MaxHealth * GetUpgradeLevel(upgrade, hero);
         return Mathf.Max(hero.MaxHealth + bonus, 1);
     }
 
@@ -94,7 +100,7 @@ public static class RunState
     {
         int bonus = 0;
         foreach (RunBlessing blessing in _blessings) bonus += blessing.MaxMana;
-        foreach (MetaUpgrade upgrade in _upgrades) bonus += upgrade.MaxMana * PlayerProgress.GetUpgradeLevel(upgrade);
+        foreach (MetaUpgrade upgrade in _upgrades) bonus += upgrade.MaxMana * GetUpgradeLevel(upgrade, hero);
         return Mathf.Max(hero.MaxMana + bonus, 0);
     }
 
@@ -102,7 +108,7 @@ public static class RunState
     {
         int bonus = 0;
         foreach (RunBlessing blessing in _blessings) bonus += blessing.Attack;
-        foreach (MetaUpgrade upgrade in _upgrades) bonus += upgrade.Attack * PlayerProgress.GetUpgradeLevel(upgrade);
+        foreach (MetaUpgrade upgrade in _upgrades) bonus += upgrade.Attack * GetUpgradeLevel(upgrade, hero);
         return hero.Attack + bonus;
     }
 
@@ -110,7 +116,7 @@ public static class RunState
     {
         int bonus = 0;
         foreach (RunBlessing blessing in _blessings) bonus += blessing.Defense;
-        foreach (MetaUpgrade upgrade in _upgrades) bonus += upgrade.Defense * PlayerProgress.GetUpgradeLevel(upgrade);
+        foreach (MetaUpgrade upgrade in _upgrades) bonus += upgrade.Defense * GetUpgradeLevel(upgrade, hero);
         return hero.Defense + bonus;
     }
 
@@ -118,7 +124,7 @@ public static class RunState
     {
         int bonus = 0;
         foreach (RunBlessing blessing in _blessings) bonus += blessing.Speed;
-        foreach (MetaUpgrade upgrade in _upgrades) bonus += upgrade.Speed * PlayerProgress.GetUpgradeLevel(upgrade);
+        foreach (MetaUpgrade upgrade in _upgrades) bonus += upgrade.Speed * GetUpgradeLevel(upgrade, hero);
         return hero.Speed + bonus;
     }
 

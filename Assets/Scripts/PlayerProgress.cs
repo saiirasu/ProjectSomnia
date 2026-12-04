@@ -69,6 +69,39 @@ public static class PlayerProgress
         return true;
     }
 
+    // ---------- runs and heroes ----------
+
+    public static int RunsFinished => Data.RunsFinished;
+
+    public static void RegisterRunFinished()
+    {
+        Data.RunsFinished++;
+        Save();
+    }
+
+    public static bool IsHeroUnlocked(CharacterStats hero)
+    {
+        return Data.UnlockedHeroes.Contains(hero.name);
+    }
+
+    public static void UnlockHero(CharacterStats hero)
+    {
+        if (IsHeroUnlocked(hero)) return;
+
+        Data.UnlockedHeroes.Add(hero.name);
+        Save();
+    }
+
+    // tavern purchase: heroes are recruited with shards
+    public static bool TryRecruitHero(CharacterStats hero, int cost)
+    {
+        if (IsHeroUnlocked(hero)) return false;
+        if (!SpendShards(cost)) return false;
+
+        UnlockHero(hero);
+        return true;
+    }
+
     // ---------- abilities ----------
 
     public static bool IsAbilityUnlocked(AbilityData ability)

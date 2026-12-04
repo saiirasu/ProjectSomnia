@@ -1,12 +1,14 @@
 using UnityEngine;
 
-// permanent party upgrade bought in the hub for currency, every level adds the bonuses again
+// permanent upgrade bought in the hub for currency, every level adds the bonuses again
 [CreateAssetMenu(fileName = "NewUpgrade", menuName = "Somnia/Meta Upgrade")]
 public class MetaUpgrade : ScriptableObject
 {
     [SerializeField] private string _upgradeName;
     [SerializeField, TextArea] private string _description;
     [SerializeField] private int _maxLevel = 3;
+    // empty = the upgrade works for the whole party
+    [SerializeField] private CharacterStats _hero;
 
     [Header("Cost")]
     [SerializeField] private int _baseCost = 50;
@@ -23,11 +25,18 @@ public class MetaUpgrade : ScriptableObject
     public string UpgradeName => _upgradeName;
     public string Description => _description;
     public int MaxLevel => _maxLevel;
+    public CharacterStats Hero => _hero;
+    public bool IsPartyUpgrade => _hero == null;
     public int MaxHealth => _maxHealth;
     public int MaxMana => _maxMana;
     public int Attack => _attack;
     public int Defense => _defense;
     public int Speed => _speed;
+
+    public bool AppliesTo(CharacterStats hero)
+    {
+        return _hero == null || _hero == hero;
+    }
 
     public int GetCost(int currentLevel)
     {

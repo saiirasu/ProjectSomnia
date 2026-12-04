@@ -222,6 +222,7 @@ public class MapController : MonoBehaviour
     void FinishRun()
     {
         _isRunFinished = true;
+        PlayerProgress.RegisterRunFinished();
         ShowMessage($"THE WORLD IS CLEARED\nFights won: {RunState.FightsWon}\nCurrency: {PlayerProgress.Currency}  Shards: {PlayerProgress.Shards}", "Return to hub");
     }
 

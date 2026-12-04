@@ -485,6 +485,7 @@ public class CombatManager : MonoBehaviour
         {
             int shards = RunState.FightsWon * _defeatShardsPerWin;
             PlayerProgress.AddShards(shards);
+            PlayerProgress.RegisterRunFinished();
 
             // death ends the run, currency and shards are already saved in PlayerProgress
             RunState.EndRun();

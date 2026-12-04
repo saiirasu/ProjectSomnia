@@ -7,6 +7,9 @@ public class SaveData
 {
     public int Currency;
     public int Shards;
+    // death and victory both count, used to unlock heroes after N runs
+    public int RunsFinished;
+    public List<string> UnlockedHeroes = new List<string>();
     public List<string> UnlockedAbilities = new List<string>();
     public List<UpgradeLevel> Upgrades = new List<UpgradeLevel>();
 }
