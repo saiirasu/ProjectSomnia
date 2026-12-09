@@ -11,6 +11,7 @@ public class CombatManager : MonoBehaviour
     public event Action<CombatUnit> OnTurnStarted;
     public event Action<CombatUnit, AbilityData> OnActionStarted;
     public event Action<CombatUnit> OnGuardUsed;
+    public event Action<CombatUnit> OnUnitHit;
     public event Action<CombatUnit> OnOneMore;
     public event Action OnAllOutAttack;
     public event Action<IReadOnlyList<CombatUnit>> OnTargetSelectionStarted;
@@ -250,6 +251,7 @@ public class CombatManager : MonoBehaviour
 
             int rawDamage = ability.Power + user.Attack;
             HitResult result = target.TakeHit(rawDamage, ability.Element);
+            OnUnitHit?.Invoke(target);
             if (result == HitResult.KnockedDown) oneMore = true;
         }
         yield return _actionWait;

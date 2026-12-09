@@ -14,7 +14,8 @@ public class UnitHUD : MonoBehaviour
     [SerializeField] private Image _mpFill;
 
     [Header("Follow Active Hero (optional)")]
-    // if set, the panel switches to the hero whose turn it is, _unit is only the first one shown
+    // if set, the panel switches to the hero whose turn it is and to a hero that gets hit,
+    // _unit is only the first one shown
     [SerializeField] private CombatManager _combatManager;
 
     private CombatUnit _boundUnit;
@@ -28,19 +29,33 @@ public class UnitHUD : MonoBehaviour
             return;
         }
 
-        if (_combatManager != null) _combatManager.OnTurnStarted += HandleTurnStarted;
+        if (_combatManager != null)
+        {
+            _combatManager.OnTurnStarted += HandleTurnStarted;
+            _combatManager.OnUnitHit += HandleUnitHit;
+        }
 
         Bind(_unit);
     }
 
     void OnDestroy()
     {
-        if (_combatManager != null) _combatManager.OnTurnStarted -= HandleTurnStarted;
+        if (_combatManager != null)
+        {
+            _combatManager.OnTurnStarted -= HandleTurnStarted;
+            _combatManager.OnUnitHit -= HandleUnitHit;
+        }
         Unbind();
     }
 
     // enemy turns keep the last hero on screen
     void HandleTurnStarted(CombatUnit unit)
+    {
+        if (unit.IsPlayerTeam) Bind(unit);
+    }
+
+    // the player sees whose HP just went down, the next hero turn switches back
+    void HandleUnitHit(CombatUnit unit)
     {
         if (unit.IsPlayerTeam) Bind(unit);
     }
