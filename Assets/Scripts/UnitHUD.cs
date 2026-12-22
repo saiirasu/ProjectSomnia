@@ -12,6 +12,8 @@ public class UnitHUD : MonoBehaviour
     // Image Type must be Filled
     [SerializeField] private Image _hpFill;
     [SerializeField] private Image _mpFill;
+    // hidden while the hero has no portrait sprite
+    [SerializeField] private Image _portraitImage;
 
     [Header("Follow Active Hero (optional)")]
     // if set, the panel switches to the hero whose turn it is and to a hero that gets hit,
@@ -68,6 +70,11 @@ public class UnitHUD : MonoBehaviour
         _boundUnit = unit;
 
         if (_nameText != null) _nameText.text = unit.Stats.CharacterName;
+        if (_portraitImage != null)
+        {
+            _portraitImage.sprite = unit.Stats.Portrait;
+            _portraitImage.enabled = unit.Stats.Portrait != null;
+        }
 
         unit.Health.OnHealthChanged += UpdateHealth;
         unit.Health.OnManaChanged += UpdateMana;
