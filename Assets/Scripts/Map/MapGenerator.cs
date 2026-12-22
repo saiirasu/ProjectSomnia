@@ -199,6 +199,9 @@ public static class MapGenerator
         // a rest right before the fixed rest floor would be wasted
         if (type == MapNodeType.Rest && floor == map.FloorCount - 2) return false;
 
+        // same for a treasure right before the fixed treasure floor
+        if (type == MapNodeType.Treasure && floor == config.TreasureFloor - 1) return false;
+
         foreach (int parent in parents[nodeIndex])
         {
             // no two special rooms of the same type in a row
